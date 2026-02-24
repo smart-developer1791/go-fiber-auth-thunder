@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Thunder Auth - Register</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script
+      defer
+      src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"
+    ></script>
+    <style>
+      @keyframes lightning {
+        0%,
+        90%,
+        100% {
+          opacity: 0;
+        }
+        92%,
+        94%,
+        96% {
+          opacity: 1;
+        }
+        93%,
+        95% {
+          opacity: 0;
+        }
+      }
+      @keyframes rain {
+        0% {
+          transform: translateY(-100vh) rotate(15deg);
+        }
+        100% {
+          transform: translateY(100vh) rotate(15deg);
+        }
+      }
+      @keyframes cloudMove {
+        0%,
+        100% {
+          transform: translateX(0) scale(1);
+        }
+        50% {
+          transform: translateX(30px) scale(1.05);
+        }
+      }
+      @keyframes spark {
+        0%,
+        100% {
+          opacity: 0;
+          transform: scale(0);
+        }
+        50% {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+      @keyframes pulse-glow {
+        0%,
+        100% {
+          box-shadow:
+            0 0 30px rgba(147, 51, 234, 0.3),
+            0 0 60px rgba(59, 130, 246, 0.2);
+        }
+        50% {
+          box-shadow:
+            0 0 50px rgba(147, 51, 234, 0.5),
+            0 0 100px rgba(59, 130, 246, 0.4);
+        }
+      }
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0) rotate(0deg);
+        }
+        50% {
+          transform: translateY(-15px) rotate(3deg);
+        }
+      }
+      @keyframes charge {
+        0% {
+          width: 0%;
+        }
+        100% {
+          width: var(--strength);
+        }
+      }
+      .lightning-bolt {
+        animation: lightning 4s infinite;
+      }
+      .lightning-bolt:nth-child(2) {
+        animation-delay: 1.5s;
+      }
+      .lightning-bolt:nth-child(3) {
+        animation-delay: 3s;
+      }
+      .rain-drop {
+        animation: rain 0.8s linear infinite;
+      }
+      .cloud {
+        animation: cloudMove 8s ease-in-out infinite;
+      }
+      .spark {
+        animation: spark 2s ease-in-out infinite;
+      }
+      .form-card {
+        animation: pulse-glow 3s ease-in-out infinite;
+      }
+      .floating {
+        animation: float 6s ease-in-out infinite;
+      }
+    </style>
+  </head>
+  <body
+    class="min-h-screen overflow-x-hidden relative bg-gradient-to-b from-slate-950 via-purple-950 to-slate-950"
+  >
+    <!-- Storm Clouds -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none">
+      <div
+        class="cloud absolute -top-20 -left-20 w-96 h-48 bg-gradient-to-b from-slate-800 to-transparent rounded-full blur-3xl opacity-80"
+      ></div>
+      <div
+        class="cloud absolute -top-10 left-1/4 w-80 h-40 bg-gradient-to-b from-purple-900 to-transparent rounded-full blur-3xl opacity-70"
+        style="animation-delay: 2s"
+      ></div>
+      <div
+        class="cloud absolute -top-16 right-1/4 w-96 h-52 bg-gradient-to-b from-slate-800 to-transparent rounded-full blur-3xl opacity-75"
+        style="animation-delay: 4s"
+      ></div>
+      <div
+        class="cloud absolute -top-12 -right-20 w-72 h-36 bg-gradient-to-b from-indigo-900 to-transparent rounded-full blur-3xl opacity-60"
+        style="animation-delay: 1s"
+      ></div>
+    </div>
+
+    <!-- Lightning SVG -->
+    <svg
+      class="fixed inset-0 w-full h-full pointer-events-none"
+      style="z-index: 5"
+    >
+      <defs>
+        <linearGradient
+          id="lightning-gradient"
+          x1="0%"
+          y1="0%"
+          x2="0%"
+          y2="100%"
+        >
+          <stop offset="0%" style="stop-color: #fff; stop-opacity: 1" />
+          <stop offset="50%" style="stop-color: #a78bfa; stop-opacity: 0.8" />
+          <stop offset="100%" style="stop-color: #3b82f6; stop-opacity: 0.3" />
+        </linearGradient>
+        <filter id="glow">
+          <feGaussianBlur stdDeviation="4" result="coloredBlur" />
+          <feMerge>
+            <feMergeNode in="coloredBlur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </defs>
+      <path
+        class="lightning-bolt"
+        d="M200 0 L185 100 L220 105 L170 260 L215 180 L190 185 L240 70 Z"
+        fill="url(#lightning-gradient)"
+        filter="url(#glow)"
+        opacity="0"
+      />
+      <path
+        class="lightning-bolt"
+        d="M800 0 L775 120 L820 115 L750 300 L810 210 L780 215 L850 80 Z"
+        fill="url(#lightning-gradient)"
+        filter="url(#glow)"
+        opacity="0"
+        style="animation-delay: 2s"
+      />
+      <path
+        class="lightning-bolt"
+        d="M1200 0 L1175 90 L1210 85 L1150 220 L1195 160 L1170 165 L1230 55 Z"
+        fill="url(#lightning-gradient)"
+        filter="url(#glow)"
+        opacity="0"
+        style="animation-delay: 3.5s"
+      />
+    </svg>
+
+    <!-- Rain -->
+    <div
+      class="fixed inset-0 pointer-events-none overflow-hidden"
+      style="z-index: 2"
+    >
+      <div class="absolute inset-0" id="rain-container"></div>
+    </div>
+
+    <!-- Electric Sparks -->
+    <div class="fixed inset-0 pointer-events-none" style="z-index: 6">
+      <div
+        class="spark absolute top-1/4 left-1/5 w-2 h-2 bg-cyan-400 rounded-full blur-sm"
+      ></div>
+      <div
+        class="spark absolute top-2/5 right-1/4 w-3 h-3 bg-purple-400 rounded-full blur-sm"
+        style="animation-delay: 0.5s"
+      ></div>
+      <div
+        class="spark absolute bottom-1/3 left-2/5 w-2 h-2 bg-blue-400 rounded-full blur-sm"
+        style="animation-delay: 1s"
+      ></div>
+      <div
+        class="spark absolute top-3/5 right-1/3 w-2 h-2 bg-violet-300 rounded-full blur-sm"
+        style="animation-delay: 1.5s"
+      ></div>
+    </div>
+
+    <!-- Main Content -->
+    <div
+      class="relative z-10 min-h-screen flex items-center justify-center p-4"
+      x-data="registerForm()"
+    >
+      <div class="floating form-card w-full max-w-md">
+        <div
+          class="relative p-8 rounded-3xl bg-slate-900/40 backdrop-blur-xl border border-purple-500/30"
+        >
+          <!-- Electric corners -->
+          <div
+            class="absolute -top-1 -left-1 w-8 h-8 border-l-2 border-t-2 border-cyan-400 rounded-tl-3xl"
+          ></div>
+          <div
+            class="absolute -top-1 -right-1 w-8 h-8 border-r-2 border-t-2 border-purple-400 rounded-tr-3xl"
+          ></div>
+          <div
+            class="absolute -bottom-1 -left-1 w-8 h-8 border-l-2 border-b-2 border-purple-400 rounded-bl-3xl"
+          ></div>
+          <div
+            class="absolute -bottom-1 -right-1 w-8 h-8 border-r-2 border-b-2 border-cyan-400 rounded-br-3xl"
+          ></div>
+
+          <!-- Header -->
+          <div class="text-center mb-8">
+            <div
+              class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-600 to-purple-600 mb-4 shadow-lg shadow-cyan-500/30"
+            >
+              <svg
+                class="w-8 h-8 text-white"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"
+                />
+              </svg>
+            </div>
+            <h1
+              class="text-3xl font-bold bg-gradient-to-r from-cyan-400 via-purple-400 to-cyan-400 bg-clip-text text-transparent"
+            >
+              Create Account
+            </h1>
+            <p class="text-slate-400 mt-2">Harness the power</p>
+          </div>
+
+          <!-- Global Error -->
+          <div
+            x-show="globalError"
+            x-cloak
+            x-transition
+            class="mb-6 p-4 rounded-xl bg-red-500/10 border border-red-500/30"
+          >
+            <p
+              class="text-red-400 text-sm text-center"
+              x-text="globalError"
+            ></p>
+          </div>
+
+          <!-- Success -->
+          <div
+            x-show="successMessage"
+            x-cloak
+            x-transition
+            class="mb-6 p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30"
+          >
+            <p
+              class="text-emerald-400 text-sm text-center"
+              x-text="successMessage"
+            ></p>
+          </div>
+
+          <form @submit.prevent="submitRegister" class="space-y-5">
+            <!-- Email -->
+            <div>
+              <label class="block text-sm font-medium text-slate-300 mb-2"
+                >Email</label
+              >
+              <div class="relative">
+                <input
+                  type="email"
+                  x-model="email"
+                  @input.debounce.500ms="validateEmail"
+                  :class="{'border-red-500/50': errors.email, 'border-emerald-500/50': emailValid && !errors.email, 'border-purple-500/50': !emailValid && !errors.email}"
+                  class="w-full px-4 py-3 rounded-xl bg-slate-800/50 border text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/30 transition-all duration-300"
+                  placeholder="you@example.com"
+                />
+                <div class="absolute right-3 top-1/2 -translate-y-1/2">
+                  <svg
+                    x-show="validating.email"
+                    class="animate-spin w-5 h-5 text-cyan-400"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                  >
+                    <circle
+                      class="opacity-25"
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      stroke-width="4"
+                    />
+                    <path
+                      class="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                    />
+                  </svg>
+                  <svg
+                    x-show="emailValid && !validating.email"
+                    class="w-5 h-5 text-emerald-400"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M5 13l4 4L19 7"
+                    />
+                  </svg>
+                </div>
+              </div>
+              <p
+                x-show="errors.email"
+                x-text="errors.email"
+                class="mt-2 text-sm text-red-400"
+              ></p>
+              <p
+                x-show="emailValid && !errors.email"
+                class="mt-2 text-sm text-emerald-400"
+              >
+                ✓ Email available
+              </p>
+            </div>
+
+            <!-- Password -->
+            <div>
+              <label class="block text-sm font-medium text-slate-300 mb-2"
+                >Password</label
+              >
+              <div class="relative">
+                <input
+                  :type="showPassword ? 'text' : 'password'"
+                  x-model="password"
+                  @input="validatePassword"
+                  :class="{'border-red-500/50': errors.password, 'border-emerald-500/50': passwordStrength >= 4, 'border-purple-500/50': passwordStrength < 4 && !errors.password}"
+                  class="w-full px-4 py-3 rounded-xl bg-slate-800/50 border text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/30 transition-all duration-300"
+                  placeholder="••••••••"
+                />
+                <button
+                  type="button"
+                  @click="showPassword = !showPassword"
+                  class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white transition-colors"
+                >
+                  <svg
+                    x-show="!showPassword"
+                    class="w-5 h-5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                    />
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                    />
+                  </svg>
+                  <svg
+                    x-show="showPassword"
+                    x-cloak
+                    class="w-5 h-5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"
+                    />
+                  </svg>
+                </button>
+              </div>
+              <!-- Strength Meter -->
+              <div class="mt-3" x-show="password.length > 0">
+                <div class="flex gap-1 mb-2">
+                  <template x-for="i in 5" :key="i">
+                    <div
+                      class="h-1.5 flex-1 rounded-full transition-all duration-300"
+                      :class="i <= passwordStrength ? strengthColors[passwordStrength] : 'bg-slate-700'"
+                    ></div>
+                  </template>
+                </div>
+                <p
+                  class="text-xs"
+                  :class="strengthTextColors[passwordStrength]"
+                  x-text="strengthLabels[passwordStrength]"
+                ></p>
+              </div>
+              <p
+                x-show="errors.password"
+                x-text="errors.password"
+                class="mt-2 text-sm text-red-400"
+              ></p>
+            </div>
+
+            <!-- Confirm Password -->
+            <div>
+              <label class="block text-sm font-medium text-slate-300 mb-2"
+                >Confirm Password</label
+              >
+              <div class="relative">
+                <input
+                  :type="showPassword ? 'text' : 'password'"
+                  x-model="confirmPassword"
+                  @input="validateConfirmPassword"
+                  :class="{'border-red-500/50': errors.confirmPassword, 'border-emerald-500/50': confirmPassword && confirmPassword === password, 'border-purple-500/50': !errors.confirmPassword && (!confirmPassword || confirmPassword !== password)}"
+                  class="w-full px-4 py-3 rounded-xl bg-slate-800/50 border text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/30 transition-all duration-300"
+                  placeholder="••••••••"
+                />
+                <div class="absolute right-3 top-1/2 -translate-y-1/2">
+                  <svg
+                    x-show="confirmPassword && confirmPassword === password"
+                    class="w-5 h-5 text-emerald-400"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M5 13l4 4L19 7"
+                    />
+                  </svg>
+                </div>
+              </div>
+              <p
+                x-show="errors.confirmPassword"
+                x-text="errors.confirmPassword"
+                class="mt-2 text-sm text-red-400"
+              ></p>
+            </div>
+
+            <!-- Submit -->
+            <button
+              type="submit"
+              :disabled="loading"
+              class="relative w-full py-4 rounded-xl font-semibold text-white overflow-hidden group disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <div
+                class="absolute inset-0 bg-gradient-to-r from-cyan-600 via-purple-600 to-cyan-600 bg-[length:200%_100%] group-hover:animate-[gradient_2s_ease_infinite]"
+              ></div>
+              <div
+                class="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-gradient-to-r from-purple-600 via-cyan-600 to-purple-600"
+              ></div>
+              <span class="relative flex items-center justify-center gap-2">
+                <svg
+                  x-show="loading"
+                  class="animate-spin w-5 h-5"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                >
+                  <circle
+                    class="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    stroke-width="4"
+                  />
+                  <path
+                    class="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                  />
+                </svg>
+                <span x-text="loading ? 'Creating...' : 'Charge Up ⚡'"></span>
+              </span>
+            </button>
+          </form>
+
+          <!-- Login Link -->
+          <p class="mt-6 text-center text-slate-400">
+            Already charged?
+            <a
+              href="/login"
+              class="text-purple-400 hover:text-purple-300 font-medium transition-colors"
+            >
+              ← Enter the storm
+            </a>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Rain
+      const rainContainer = document.getElementById("rain-container");
+      for (let i = 0; i < 100; i++) {
+        const drop = document.createElement("div");
+        drop.className =
+          "rain-drop absolute w-px bg-gradient-to-b from-transparent via-cyan-400/40 to-transparent";
+        drop.style.left = Math.random() * 100 + "%";
+        drop.style.height = Math.random() * 20 + 10 + "px";
+        drop.style.animationDelay = Math.random() * 0.8 + "s";
+        drop.style.animationDuration = Math.random() * 0.3 + 0.5 + "s";
+        rainContainer.appendChild(drop);
+      }
+
+      function registerForm() {
+        return {
+          email: "",
+          password: "",
+          confirmPassword: "",
+          showPassword: false,
+          loading: false,
+          errors: {},
+          globalError: "",
+          successMessage: "",
+          emailValid: false,
+          validating: { email: false },
+          passwordStrength: 0,
+
+          strengthColors: {
+            0: "bg-slate-600",
+            1: "bg-red-500",
+            2: "bg-orange-500",
+            3: "bg-yellow-500",
+            4: "bg-emerald-500",
+            5: "bg-cyan-400",
+          },
+          strengthTextColors: {
+            0: "text-slate-500",
+            1: "text-red-400",
+            2: "text-orange-400",
+            3: "text-yellow-400",
+            4: "text-emerald-400",
+            5: "text-cyan-400",
+          },
+          strengthLabels: {
+            0: "Enter password",
+            1: "Weak",
+            2: "Fair",
+            3: "Good",
+            4: "Strong",
+            5: "Excellent",
+          },
+
+          async validateEmail() {
+            if (!this.email) {
+              this.errors.email = "Email is required";
+              this.emailValid = false;
+              return;
+            }
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.email)) {
+              this.errors.email = "Invalid email format";
+              this.emailValid = false;
+              return;
+            }
+
+            this.validating.email = true;
+            delete this.errors.email;
+
+            try {
+              const response = await fetch("/api/validate", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ field: "email", value: this.email }),
+              });
+              const data = await response.json();
+              if (!data.valid) {
+                this.errors.email = data.message;
+                this.emailValid = false;
+              } else {
+                delete this.errors.email;
+                this.emailValid = true;
+              }
+            } catch (e) {
+              this.errors.email = "Could not validate";
+              this.emailValid = false;
+            } finally {
+              this.validating.email = false;
+            }
+          },
+
+          validatePassword() {
+            let strength = 0;
+            const p = this.password;
+
+            if (p.length >= 8) strength++;
+            if (p.length >= 12) strength++;
+            if (/[A-Z]/.test(p)) strength++;
+            if (/[a-z]/.test(p)) strength++;
+            if (/[0-9]/.test(p)) strength++;
+            if (/[^A-Za-z0-9]/.test(p)) strength++;
+
+            this.passwordStrength = Math.min(strength, 5);
+
+            if (p.length < 8) {
+              this.errors.password = "At least 8 characters required";
+            } else if (!/[A-Z]/.test(p)) {
+              this.errors.password = "Add an uppercase letter";
+            } else if (!/[a-z]/.test(p)) {
+              this.errors.password = "Add a lowercase letter";
+            } else if (!/[0-9]/.test(p)) {
+              this.errors.password = "Add a number";
+            } else {
+              delete this.errors.password;
+            }
+
+            if (this.confirmPassword) {
+              this.validateConfirmPassword();
+            }
+          },
+
+          validateConfirmPassword() {
+            if (
+              this.confirmPassword &&
+              this.confirmPassword !== this.password
+            ) {
+              this.errors.confirmPassword = "Passwords do not match";
+            } else {
+              delete this.errors.confirmPassword;
+            }
+          },
+
+          async submitRegister() {
+            this.globalError = "";
+            this.successMessage = "";
+
+            await this.validateEmail();
+            this.validatePassword();
+            this.validateConfirmPassword();
+
+            if (Object.keys(this.errors).length > 0) return;
+
+            this.loading = true;
+
+            try {
+              const response = await fetch("/api/register", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  email: this.email,
+                  password: this.password,
+                  confirmPassword: this.confirmPassword,
+                }),
+              });
+
+              const data = await response.json();
+
+              if (data.success) {
+                this.successMessage = data.message;
+                setTimeout(() => {
+                  window.location.href = data.redirect;
+                }, 500);
+              } else {
+                if (data.errors) {
+                  data.errors.forEach((err) => {
+                    this.errors[err.field] = err.message;
+                  });
+                } else if (data.message) {
+                  this.globalError = data.message;
+                }
+              }
+            } catch (error) {
+              this.globalError = "Connection error. Please try again.";
+            } finally {
+              this.loading = false;
+            }
+          },
+        };
+      }
+    </script>
+
+    <style>
+      [x-cloak] {
+        display: none !important;
+      }
+      @keyframes gradient {
+        0% {
+          background-position: 0% 50%;
+        }
+        50% {
+          background-position: 100% 50%;
+        }
+        100% {
+          background-position: 0% 50%;
+        }
+      }
+    </style>
+  </body>
+</html>
